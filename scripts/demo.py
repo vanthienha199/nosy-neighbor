@@ -73,18 +73,16 @@ def draw(screens, folder):
 
 
 def plan(lines):
-    """[(lines on the screen, what kind of moment)]: typing, then one stop per group, then the end."""
-    prompt = "\033[1m$\033[0m "
-    frames = [([prompt + COMMAND[:i]], "type") for i in range(1, len(COMMAND) + 1, 2)] + [([prompt + COMMAND], "wait")]
-    text = [prompt + COMMAND] + lines
-    heads = [i for i, line in enumerate(text) if re.match(r"  \033\[1m[A-Z ]+\033", line)]
-    end = next(i for i, line in enumerate(text) if "facts read" in line)
-    at = 0
-    for n, stop in enumerate([0] + [h - 1 for h in heads[1:]] + [end - 1]):
-        for step in (.35, .75):
-            if n:
-                frames.append((text[at + int((stop - at) * step):][:ROWS], "move"))
-        kind = "end" if stop == end - 1 else "top" if n == 0 else "group"
+    """[(lines on the screen, what kind of moment)]: the first screen, the second group, the rest running by, then the short view."""
+    text = ["\033[1m$\033[0m " + COMMAND] + lines
+    while not text[-1].strip():
+        text.pop()
+    heads = [i - 1 for i, line in enumerate(text) if re.match(r"  \033\[1m[A-Z ]+\033", line)]
+    last = len(text) - ROWS + 1
+    frames, at = [(text[:ROWS], "top")], 0
+    for stop, kind in ((heads[1], "group"), (last, "end")):
+        steps = max(3, (stop - at) // 5)
+        frames += [(text[at + (stop - at) * i // steps:][:ROWS], "move") for i in range(1, steps)]
         frames.append((text[stop:][:ROWS], kind))
         at = stop
     return frames
@@ -110,10 +108,10 @@ def main():
     tmp = tempfile.mkdtemp(prefix="nosy-film-")
     try:
         pngs = draw([picture(lines) for lines, _ in frames], tmp)
-        film(pngs, kinds, {"type": .06, "wait": .3, "move": .05, "top": 2.6, "group": 1.9, "end": 4.0}, tmp,
+        film(pngs, kinds, {"move": .1, "top": 3.5, "group": 3.0, "end": 8.0}, tmp,
              ["-vf", cut + ",scale=1050:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=32:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", "-loop", "0"],
              os.path.join(ASSETS, "demo.gif"))
-        film(pngs, kinds, {"type": .05, "wait": .25, "move": .05, "top": 1.8, "group": 1.35, "end": 3.2}, tmp,
+        film(pngs, kinds, {"move": .1, "top": 3.5, "group": 3.0, "end": 8.0}, tmp,
              ["-vf", cut + ",format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-movflags", "+faststart"], os.path.join(ASSETS, "demo.mp4"))
         return 0
     finally:
