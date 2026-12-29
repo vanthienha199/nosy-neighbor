@@ -1,10 +1,10 @@
 #!/bin/sh
-# nosy-neighbor: starts nosy_neighbor.py inside the macOS sandbox, with the network and writing switched off.
-# This is the whole starter. If macOS does not refuse a test connection and a test file, nothing is read.
+# nosy-neighbor: starts nosy_neighbor.py inside the macOS sandbox, which refuses direct network connections and file writes.
+# This is the whole starter. If check_box.py finds one of these open, nothing is read. SECURITY.md says what the box cannot do.
 set -eu
 
 # The rules start with "allow", because Apple's own tools talk to many system services and stop without them.
-# Then they close the network, writing, every program that is not on the list, and the places macOS guards.
+# Then they close the network, writing, opening apps, every program that is not on the list, and the places macOS guards.
 RULES='
 (version 1)
 (allow default)
@@ -12,6 +12,8 @@ RULES='
 (deny file-write*)
 (allow file-write-data (literal "/dev/null"))
 (deny appleevent-send)                              ; no orders to other apps
+(deny lsopen)                                       ; no opening of apps or web addresses, they would run outside the box
+(deny user-preference-write)                        ; no settings, a system service would write them
 (deny mach-lookup (global-name "com.apple.tccd") (global-name "com.apple.tccd.system"))   ; the service that asks for permission
 (deny process-exec)
 (allow process-exec (subpath (param "TOOLS"))       ; Python is in there
@@ -21,8 +23,8 @@ RULES='
   (literal "/usr/sbin/netstat") (literal "/sbin/ifconfig") (literal "/usr/sbin/ipconfig")
   (literal "/usr/bin/csrutil") (literal "/usr/bin/fdesetup") (literal "/usr/sbin/spctl")
   (literal "/usr/libexec/ApplicationFirewall/socketfilterfw") (literal "/usr/sbin/sysadminctl")
-  (literal "/usr/bin/pmset") (literal "/usr/bin/profiles") (literal "/usr/bin/systemextensionsctl")
-  (literal "/usr/sbin/sharing") (literal "/usr/bin/lsappinfo") (literal "/usr/sbin/pkgutil")
+  (literal "/usr/bin/profiles") (literal "/usr/bin/systemextensionsctl")
+  (literal "/usr/sbin/sharing") (literal "/usr/bin/lsappinfo")
   (literal "/usr/bin/sw_vers"))
 (deny file-read*
   (subpath (string-append (param "HOUSE") "/Desktop"))
@@ -58,7 +60,7 @@ HOUSE=$(cd "$HOME" && pwd -P) || stop "Your home folder could not be found."
 FOLDER=$(cd "$(/usr/bin/dirname "$0")" && pwd -P)
 [ -f "$FOLDER/nosy_neighbor.py" ] && [ -f "$FOLDER/check_box.py" ] || stop "nosy_neighbor.py and check_box.py must lie next to this file."
 
-# env -i: the program gets an empty environment, so it never sees keys you keep there.
+# env -i: the program gets an almost empty environment, so it never sees keys you keep there.
 # -I -S -B: plain Python, no settings of yours, no extra packages, no cache files.
 boxed_python() {
   /usr/bin/env -i HOME="$HOUSE" TERM="${TERM:-dumb}" LC_ALL=en_US.UTF-8 NOSY_BOX=1 ${NO_COLOR+NO_COLOR=1} ${COLUMNS+COLUMNS="$COLUMNS"} \
@@ -66,5 +68,5 @@ boxed_python() {
     -D FIXTURES="$FOLDER/fixtures" -p "$RULES" "$TOOLS/usr/bin/python3" -I -S -B "$@"
 }
 boxed_python -V >/dev/null 2>&1 || stop "The macOS sandbox did not start, so nothing was read. Are you already inside a sandbox, for example in an AI coding tool? Then open a normal terminal."
-boxed_python "$FOLDER/check_box.py" >/dev/null 2>&1 || stop "macOS did not refuse the test connection and the test file, so nothing was read."
+boxed_python "$FOLDER/check_box.py" >/dev/null 2>&1 || stop "The macOS sandbox did not refuse everything it must refuse, so nothing was read."
 boxed_python "$FOLDER/nosy_neighbor.py" "$@"

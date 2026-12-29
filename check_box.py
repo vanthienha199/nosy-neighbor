@@ -3,7 +3,10 @@
 It tries to connect to an address that is reserved for examples, and to make a file.
 macOS must refuse both with "operation not permitted". Any other result counts as a failure:
 "no route" or "too slow" would only mean that the network is bad, not that it is closed.
+Then it asks macOS if this box refuses to open apps and to write settings. It only asks, so that
+nothing opens and no setting changes on a Mac where the answer is "allowed".
 """
+import ctypes
 import errno
 import os
 import socket
@@ -30,5 +33,10 @@ def write():
     os.remove(path)
 
 
+def closed(operation):
+    """1 means refused, 0 means allowed, -1 means that macOS does not know the name."""
+    return ctypes.CDLL("/usr/lib/system/libsystem_sandbox.dylib").sandbox_check(os.getpid(), operation, 0) == 1
+
+
 if __name__ == "__main__":
-    sys.exit(0 if refused(connect) and refused(write) else 3)
+    sys.exit(0 if refused(connect) and refused(write) and closed(b"lsopen") and closed(b"user-preference-write") else 3)

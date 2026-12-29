@@ -2,6 +2,7 @@
 import ast
 import os
 import re
+import subprocess
 import sys
 import unittest
 
@@ -23,14 +24,14 @@ OPTIONS = {
     "system_profiler SPHardwareDataType SPPowerDataType SPNVMeDataType SPUSBDataType SPPrintersDataType -json",
     "dscl . -read /Users/<you> JPEGPhoto", "dscl . -read /Users/<you> GeneratedUID", "dscl . -list /Users UniqueID", "dscl . -readpl /Users/<you> accountPolicyData creationTime",
     "dscl . -readpl /Users/<you> accountPolicyData passwordLastSetTime", "dscl . -readpl /Users/<you> accountPolicyData failedLoginCount",
-    "scutil --get ComputerName", "scutil --get LocalHostName", "scutil --nc list", "scutil --proxy", "scutil --dns",
+    "scutil --get ComputerName", "scutil --nc list", "scutil --proxy", "scutil --dns",
     "ioreg -rd1 -c IOPlatformExpertDevice", "ioreg -w0 -p IODeviceTree -rn chosen -d1", "ioreg -r -d1 -k HIDIdleTime -c IOHIDSystem", "ioreg -w0 -rd1 -c AGXAccelerator",
     "ioreg -w0 -rd1 -c IOMobileFramebufferShim", "diskutil info -plist /", "networksetup -listallhardwareports", "networksetup -listpreferredwirelessnetworks <Wi-Fi port>",
-    "networksetup -getairportpower <Wi-Fi port>", "lsappinfo front", "lsappinfo list", "last", "last reboot", "who", "sysctl -n kern.boottime", "sysctl -n kern.sleeptime",
+    "lsappinfo front", "lsappinfo list", "last", "who", "sysctl -n kern.boottime", "sysctl -n kern.sleeptime",
     "sysctl -n kern.waketime", "sysctl -n hw.model", "sysctl -n machdep.cpu.brand_string", "sysctl -n hw.ncpu", "sysctl -n hw.memsize", "ifconfig -a",
-    "ipconfig getifaddr <Wi-Fi port>", "arp -an", "netstat -an -p tcp", "pkgutil --pkgs", "sw_vers", "profiles status -type enrollment", "fdesetup status",
+    "ipconfig getifaddr <Wi-Fi port>", "arp -an", "netstat -an -p tcp", "sw_vers", "profiles status -type enrollment", "fdesetup status",
     "socketfilterfw --getglobalstate", "socketfilterfw --getstealthmode", "socketfilterfw --listapps", "csrutil status", "spctl --status", "sysadminctl -screenLock status",
-    "systemextensionsctl list", "sharing -l", "pmset -g custom",
+    "systemextensionsctl list", "sharing -l",
 }
 
 
@@ -91,6 +92,30 @@ class Source(unittest.TestCase):
         allowed = set(re.findall(r'\(literal "(/(?:usr|sbin|bin)/[^"]+)"\)', STARTER))
         self.assertEqual(allowed, {c[0] for c in nn.COMMANDS.values()})
 
+    def test_an_error_does_not_print_the_folder(self):
+        """A traceback has the path of this file in it, and so perhaps a login name."""
+        start = "import sys\nsys.path.insert(0, %r)\nimport nosy_neighbor as nn\n" % ROOT
+        for end, code in (("raise KeyboardInterrupt", -2), ("nn.HERE = '/zyqxwolf'\nnn.main(['--demo'])", 1)):
+            done = subprocess.run([sys.executable, "-B", "-c", start + end], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+            self.assertEqual(done.returncode, code)
+            self.assertIn("Nothing was saved.", done.stderr)
+            self.assertEqual(len(done.stderr.strip().splitlines()), 1)
+            for word in ("Traceback", ROOT, "zyqxwolf"):
+                self.assertNotIn(word, done.stderr)
+
+    def test_the_report_ends_with_a_short_view(self):
+        """In a window of 80 x 24 the end of the report still says what this is."""
+        done = subprocess.run([os.path.join(ROOT, "nosy-neighbor"), "--demo"], stdout=subprocess.PIPE, universal_newlines=True, env={"HOME": os.path.expanduser("~")})
+        if done.returncode == 2:
+            self.skipTest("inside a sandbox")
+        last = done.stdout.split("\n")[-23:]
+        for words in ("NOT TOUCHED", "FIVE THINGS", "serial number ZX", "Demo: a made-up Mac", "%d facts read" % sum(map(len, nn.FACTS.values()))):
+            self.assertIn(words, "\n".join(last))
+        self.assertLessEqual(max(map(len, done.stdout.split("\n"))), 80)
+        for _, parts in nn.FIVE:
+            for _, key in parts:
+                self.assertIn(key, [f[0] for group in nn.FACTS.values() for f in group])
+
     def test_neutral_words(self):
         for name in ("nosy_neighbor.py", "nosy-neighbor", "check_box.py", "README.md", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md"):
             with open(os.path.join(ROOT, name), encoding="utf-8") as f:
@@ -118,6 +143,11 @@ class Facts(unittest.TestCase):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             readme = f.read()
         self.assertIn("%d facts" % sum(map(len, nn.FACTS.values())), readme)
+        first, last = map(int, re.search(r"lines (\d+) to (\d+)", readme).groups())
+        lines = SOURCE.splitlines()
+        self.assertTrue(lines[first - 1].startswith("COMMANDS = {"))
+        self.assertEqual(lines[last - 1], "}")
+        self.assertIn("the only functions that read something", "\n".join(lines[last:last + 3]))
         for name, said in (("nosy_neighbor.py", r"about (\d+) lines"), ("nosy-neighbor", r"\[starter\]\(nosy-neighbor\) has (\d+) lines"), ("check_box.py", r"\[box check\]\(check_box.py\) has (\d+) lines")):
             with open(os.path.join(ROOT, name), encoding="utf-8") as f:
                 lines = len(f.read().splitlines())

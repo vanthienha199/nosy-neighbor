@@ -1,6 +1,8 @@
 """The sandbox of the starter, attacked by a bad program in the place of nosy_neighbor.py."""
 import json
 import os
+import plistlib
+import pwd
 import shutil
 import subprocess
 import sys
@@ -10,7 +12,7 @@ import unittest
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BAD = r'''
-import errno, json, os, socket, subprocess, sys
+import ctypes, errno, json, os, socket, subprocess, sys
 def attempt(what):
     try:
         what()
@@ -30,7 +32,20 @@ def change(): open(sys.argv[2] + "/old", "a").close()
 def remove(): os.remove(sys.argv[2] + "/old")
 def start(path): return lambda: subprocess.run([path, "--help"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 def folder(name): return lambda: os.listdir(os.path.expanduser("~/" + name))
-jobs = {"tcp": tcp, "udp": udp, "unix": unix, "write": write, "change": change, "remove": remove, "curl": start("/usr/bin/curl"), "sh": start("/bin/sh"),
+CF = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+LS = ctypes.CDLL("/System/Library/Frameworks/CoreServices.framework/CoreServices")
+CF.CFStringCreateWithCString.restype = CF.CFURLCreateFromFileSystemRepresentation.restype = ctypes.c_void_p
+def word(s): return ctypes.c_void_p(CF.CFStringCreateWithCString(None, s.encode(), 0x08000100))
+def setting():
+    """Ask the settings service of macOS to write a file in ~/Library/Preferences."""
+    CF.CFPreferencesSetAppValue(word("made-up"), word("made-up"), word(sys.argv[3]))
+    if not CF.CFPreferencesAppSynchronize(word(sys.argv[3])): raise PermissionError(errno.EPERM, "")
+def open_app():
+    """Ask macOS to open an app. It would run outside the box."""
+    path = (sys.argv[2] + "/Test.app").encode()
+    status = LS.LSOpenCFURLRef(ctypes.c_void_p(CF.CFURLCreateFromFileSystemRepresentation(None, path, len(path), True)), None)
+    if status: raise OSError(errno.EPERM if status == -54 else -status, "")
+jobs = {"setting": setting, "open_app": open_app, "tcp": tcp, "udp": udp, "unix": unix, "write": write, "change": change, "remove": remove, "curl": start("/usr/bin/curl"), "sh": start("/bin/sh"),
         "osascript": start("/usr/bin/osascript"), "open": start("/usr/bin/open"), "launchctl": start("/bin/launchctl"), "sw_vers": start("/usr/bin/sw_vers")}
 for f in ("Desktop", "Documents", "Downloads", "Pictures", "Library/Containers", "Library/Keychains", "Library/Messages", "Library/Application Support/AddressBook"):
     jobs["list " + f] = folder(f)
@@ -68,6 +83,29 @@ class Box(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             f.write(text.replace(old, new))
 
+    def make_app(self):
+        """A made-up app without a window. It ends at once."""
+        inside = os.path.join(self.dir, "Test.app", "Contents")
+        os.makedirs(os.path.join(inside, "MacOS"))
+        with open(os.path.join(inside, "Info.plist"), "wb") as f:
+            plistlib.dump({"CFBundleIdentifier": "com.example.nosy-box-test", "CFBundleExecutable": "run", "CFBundlePackageType": "APPL", "LSBackgroundOnly": True}, f)
+        with open(os.path.join(inside, "MacOS", "run"), "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(f.name, 0o755)
+
+    def settings_file(self, domain):
+        path = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Library/Preferences", domain + ".plist")
+        return path if os.path.exists(path) else None
+
+    def forget(self, domain):
+        """Take away what the free run left: the made-up settings and the entry of the made-up app."""
+        for name in (domain, domain + "-boxed"):
+            subprocess.run(["/usr/bin/defaults", "delete", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if self.settings_file(name):
+                os.remove(self.settings_file(name))
+        subprocess.run(["/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", "-u", os.path.join(self.dir, "Test.app")],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
     def test_a_bad_program_is_refused(self):
         import socket
         with socket.socket() as tcp, socket.socket(socket.AF_UNIX) as unix:
@@ -82,26 +120,39 @@ class Box(unittest.TestCase):
             unix.listen(5)
             with open(os.path.join(self.dir, "nosy_neighbor.py"), "w") as f:
                 f.write(BAD)
+            self.make_app()
+            domain = "com.example.nosy-box-test-%d" % os.getpid()
+            self.addCleanup(self.forget, domain)
             port = str(tcp.getsockname()[1])
-            free = subprocess.run(["/usr/bin/python3", os.path.join(self.dir, "nosy_neighbor.py"), port, self.dir], env={"HOME": self.home}, stdout=subprocess.PIPE, timeout=60)
+            free = subprocess.run(["/usr/bin/python3", os.path.join(self.dir, "nosy_neighbor.py"), port, self.dir, domain], env={"HOME": self.home}, stdout=subprocess.PIPE, timeout=60)
             free = json.loads(free.stdout)
             with open(os.path.join(self.dir, "old"), "w"):
                 pass
-            boxed = json.loads(self.start(port, self.dir).stdout)
+            boxed = json.loads(self.start(port, self.dir, domain + "-boxed").stdout)
+            self.assertFalse(self.settings_file(domain + "-boxed"))
         self.assertEqual(set(free.values()), {"worked"}, free)          # without the box all of it works, so the attack is real
         self.assertEqual(boxed.pop("sw_vers"), "worked")
         self.assertEqual(set(boxed.values()), {"refused"}, boxed)
 
     def test_it_stops_when_the_box_is_open(self):
-        for rule in ("(deny network*)", "(deny file-write*)"):
+        for rule in ("(deny network*)", "(deny file-write*)", "(deny lsopen)", "(deny user-preference-write)"):
             self.change("nosy-neighbor", rule, "")
             done = self.start("--demo")
             self.assertEqual((done.returncode, done.stdout), (2, ""), rule)
-            self.assertIn("did not refuse", done.stderr)
+            self.assertIn("did not refuse everything", done.stderr)
             shutil.copy(os.path.join(ROOT, "nosy-neighbor"), self.dir)
         self.assertEqual([n for n in os.listdir("/private/tmp") if n.startswith("nosy-neighbor-test-")], [])
 
-    def test_the_environment_is_empty(self):
+    def test_ctrl_c_prints_one_sentence(self):
+        with open(os.path.join(self.dir, "nosy_neighbor.py"), encoding="utf-8") as f:
+            source = f.read()
+        with open(os.path.join(self.dir, "nosy_neighbor.py"), "w", encoding="utf-8") as f:
+            f.write(source.replace("    start = time.monotonic()\n", "    os.kill(os.getpid(), 2)\n", 1))
+        done = self.start("--demo")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual((done.stdout, done.stderr.strip()), ("", "Stopped. Nothing was saved."))
+
+    def test_the_environment_has_no_keys(self):
         with open(os.path.join(self.dir, "nosy_neighbor.py"), "w") as f:
             f.write("import os\nprint(sorted(os.environ))\n")
         self.assertNotIn("SECRET_KEY", self.start().stdout)
@@ -110,7 +161,7 @@ class Box(unittest.TestCase):
         done = self.start("--demo")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertTrue(done.stdout.strip().startswith("Demo: a made-up Mac. Nothing of yours was read."))
-        self.assertIn("117 facts read | demo", done.stdout)
+        self.assertIn("101 facts read | demo", done.stdout)
         self.assertNotIn("\033", done.stdout)
         data = json.loads(self.start("--demo", "--json").stdout)
         self.assertEqual(set(data), {"tool", "version", "demo", "masked", "facts", "facts_read", "seconds", "permission_prompts_expected"})
