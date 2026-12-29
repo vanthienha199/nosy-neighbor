@@ -414,7 +414,15 @@ def hosts(raw):
     return [" ".join(r[1:]) for r in rows if len(r) > 1 and not set(r[1:]) <= {"localhost", "broadcasthost"}]
 
 
+def vpn_on(raw):
+    if not text(raw).startswith("Available network connection services"):
+        return None                 # an answer this program does not know is not a "no"
+    return "yes" if re.search(r"^\* \(Connected\)", text(raw), re.M) else "no"
+
+
 def proxy(raw):
+    if not text(raw).startswith("<dictionary>"):
+        return None
     return "on" if re.search(r"^\s*(HTTPEnable|HTTPSEnable|SOCKSEnable|ProxyAutoConfigEnable) : 1$", text(raw), re.M) else "off"
 
 
@@ -552,7 +560,7 @@ FACTS = {
         ("keyboards", "Keyboard layouts", "keyboards", "AppleEnabledInputSources", setting("AppleEnabledInputSources",
          lambda v: [k["KeyboardLayout Name"] for k in v if "KeyboardLayout Name" in k]), "COUNT", "languages you type"),
         ("vpn_setups", "VPN setups", "vpn", "", every(r'^\*.*"(.*)"'), "COUNT", "the VPN's name is readable"),
-        ("vpn_on", "VPN connected", "vpn", "(Connected)", lambda r: "yes" if re.search(r"^\* \(Connected\)", text(r), re.M) else "no", "STATE", ""),
+        ("vpn_on", "VPN connected", "vpn", "(Connected)", vpn_on, "STATE", ""),
         ("tunnels", "Tunnels with an address", "interfaces", "utun with inet", tunnels, "COUNT", "a hint that a VPN is on"),
         ("proxy", "Web proxy", "proxy", "", proxy, "STATE", ""),
         ("local_ip", "Address on this network", "local_ip", "", whole, "HIDE", "not your public address"),
