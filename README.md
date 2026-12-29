@@ -88,7 +88,7 @@ On macOS 15.5 the 99 facts came without a sign of a prompt in the privacy log. S
 
 ## Limits
 
-- It was tested on one Mac: Apple silicon, macOS 15.5. Not on 26 or 27, not on Intel, and not on a Mac that a company manages.
+- It was tested by hand on one Mac: Apple silicon, macOS 15.5. On GitHub's test machines the tests and a masked run also pass on macOS 15 with Intel and on macOS 26. It was not tested on 27, and not on a Mac that a company manages.
 - `permission prompts expected: 0` is what the tool is built for. It is not a measurement, because the program cannot see a prompt. The privacy log of macOS was checked for runs from a background job, in the box and without it. No line named this tool or a command it starts. Nobody watched the screen for a dialog during those runs, and a log can miss things. So if you see a prompt, please [report it](https://github.com/vanthienha199/nosy-neighbor/issues).
 - An app from the App Store runs in Apple's App Sandbox, which limits files and more. I have not tested which of these facts such an app still gets.
 - `nothing found` can mean that there is nothing, or that this Mac answers in a way the tool does not know.
