@@ -1,0 +1,8 @@
+
+List of Share Points
+name:		Mia Example’s Public Folder
+path:		/Users/mia/Public
+	smb:	{
+			name:	Mia Example’s Public Folder
+			shared:	1
+	}

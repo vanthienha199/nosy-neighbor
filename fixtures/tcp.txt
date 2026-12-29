@@ -1,0 +1,24 @@
+Active Internet connections (including servers)
+Proto Recv-Q Send-Q  Local Address          Foreign Address        (state)    
+tcp4       0      0  192.0.2.14.50000       198.51.100.1.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50001       198.51.100.2.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50002       198.51.100.3.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50003       198.51.100.4.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50004       198.51.100.5.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50005       198.51.100.6.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50006       198.51.100.7.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50007       198.51.100.8.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50008       198.51.100.9.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50009       198.51.100.10.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50010       198.51.100.11.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50011       198.51.100.12.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50012       198.51.100.13.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50013       198.51.100.14.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50014       198.51.100.15.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50015       198.51.100.16.443       ESTABLISHED
+tcp4       0      0  192.0.2.14.50016       198.51.100.17.443       ESTABLISHED
+tcp4       0      0  127.0.0.1.50100        127.0.0.1.8080         ESTABLISHED
+tcp4       0      0  *.8080                 *.*                    LISTEN     
+tcp6       0      0  *.8080                 *.*                    LISTEN     
+tcp4       0      0  127.0.0.1.5432         *.*                    LISTEN     
+tcp4       0      0  *.7000                 *.*                    LISTEN     

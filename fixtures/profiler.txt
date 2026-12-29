@@ -1,0 +1,75 @@
+{
+ "SPHardwareDataType": [
+  {
+   "_name": "hardware_overview",
+   "activation_lock_status": "activation_lock_enabled",
+   "boot_rom_version": "11111.1.1",
+   "chip_type": "Apple M9",
+   "machine_model": "Mac99,1",
+   "machine_name": "MacBook Air",
+   "model_number": "ZZ000LL/A",
+   "platform_UUID": "00000000-AAAA-BBBB-CCCC-000000000001",
+   "provisioning_UDID": "00001111-000011112222EEEE",
+   "serial_number": "ZX00EXAMPLE"
+  }
+ ],
+ "SPPowerDataType": [
+  {
+   "_name": "spbattery_information",
+   "sppower_battery_charge_info": {
+    "sppower_battery_state_of_charge": 78
+   },
+   "sppower_battery_health_info": {
+    "sppower_battery_cycle_count": 143,
+    "sppower_battery_health": "Good",
+    "sppower_battery_health_maximum_capacity": "91%"
+   },
+   "sppower_battery_model_info": {
+    "sppower_battery_serial_number": "F0EXAMPLE00000001"
+   }
+  },
+  {
+   "_name": "sppower_ac_charger_information",
+   "sppower_battery_charger_connected": "TRUE"
+  }
+ ],
+ "SPNVMeDataType": [
+  {
+   "_name": "Example SSD Controller",
+   "_items": [
+    {
+     "_name": "EXAMPLE SSD 0001",
+     "device_model": "EXAMPLE SSD 0001",
+     "device_serial": "0ex0000000000001"
+    }
+   ]
+  }
+ ],
+ "SPUSBDataType": [
+  {
+   "_name": "USB31Bus",
+   "_items": [
+    {
+     "_name": "Example Hub",
+     "_items": [
+      {
+       "_name": "Example Keyboard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "_name": "USB31Bus"
+  }
+ ],
+ "SPPrintersDataType": [
+  {
+   "_name": "Example Office Printer 2nd Floor",
+   "status": "idle"
+  },
+  {
+   "cupsversion": "9.9.9"
+  }
+ ]
+}

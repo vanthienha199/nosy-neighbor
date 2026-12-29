@@ -1,0 +1,6 @@
+Battery Power:
+ sleep                1
+ displaysleep         10
+AC Power:
+ sleep                1
+ displaysleep         15

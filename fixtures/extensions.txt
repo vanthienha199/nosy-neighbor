@@ -1,0 +1,5 @@
+1 extension(s)
+--- com.apple.system_extension.network_extension (Go to 'System Settings > General > Login Items & Extensions' to modify)
+enabled	active	teamID	bundleID (version)	name	[state]
+*	*	EXAMPLE000	com.example.vpn.tunnel (1.0/100)	Example VPN Tunnel	[activated enabled]
+		EXAMPLE000	com.example.old.filter (0.9/90)	Example Old Filter	[terminated waiting to uninstall on reboot]

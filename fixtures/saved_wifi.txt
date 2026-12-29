@@ -1,0 +1,24 @@
+Preferred networks on en0:
+	Cafe Example
+	Hotel Example Lisbon
+	Example Office
+	Mia Home
+	Example Airport
+	Example Library
+	Grandma Example
+	Example Guest 1
+	Example Guest 2
+	Example Guest 3
+	Example Guest 4
+	Example Guest 5
+	Example Guest 6
+	Example Guest 7
+	Example Guest 8
+	Example Guest 9
+	Example Guest 10
+	Example Guest 11
+	Example Guest 12
+	Example Guest 13
+	Example Guest 14
+	Example Guest 15
+	Example Guest 16

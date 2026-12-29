@@ -1,0 +1,10 @@
++-o IOMobileFramebufferShim
+    {
+      "DisplayWidth" = 0
+      "DisplayHeight" = 0
+    }
++-o IOMobileFramebufferShim
+    {
+      "DisplayWidth" = 2560
+      "DisplayHeight" = 1664
+    }

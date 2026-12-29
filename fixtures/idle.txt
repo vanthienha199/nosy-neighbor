@@ -1,0 +1,4 @@
++-o IOHIDSystem  <class IOHIDSystem>
+    {
+      "HIDIdleTime" = 12000000000
+    }

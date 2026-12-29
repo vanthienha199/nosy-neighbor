@@ -1,0 +1,15 @@
+
+Hardware Port: Ethernet Adapter (en4)
+Device: en4
+Ethernet Address: 02:00:5e:00:00:01
+
+Hardware Port: Thunderbolt Bridge
+Device: bridge0
+Ethernet Address: 02:00:5e:00:00:02
+
+Hardware Port: Wi-Fi
+Device: en0
+Ethernet Address: 02:00:5e:00:00:03
+
+VLAN Configurations
+===================

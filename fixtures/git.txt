@@ -1,0 +1,6 @@
+# made up
+[core]
+	editor = nano
+[user]
+	name = Mia Example
+	email = mia@work.example

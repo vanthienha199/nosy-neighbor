@@ -1,0 +1,4 @@
++-o chosen  <class IOService>
+    {
+      "unique-chip-id" = <00aa11bb22cc33dd>
+    }

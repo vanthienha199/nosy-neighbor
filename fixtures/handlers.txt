@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSHandlers</key>
+	<array>
+		<dict>
+			<key>LSHandlerContentType</key>
+			<string>public.html</string>
+			<key>LSHandlerRoleAll</key>
+			<string>org.mozilla.firefox</string>
+		</dict>
+		<dict>
+			<key>LSHandlerRoleAll</key>
+			<string>org.mozilla.firefox</string>
+			<key>LSHandlerURLScheme</key>
+			<string>https</string>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,4 @@
++-o J999AP  <class IOPlatformExpertDevice>
+    {
+      "mlb-serial-number" = <5a58303030303030304558414d504c4530000000000000000000000000000000>
+    }

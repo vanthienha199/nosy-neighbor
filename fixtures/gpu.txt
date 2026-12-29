@@ -1,0 +1,4 @@
++-o AGXAcceleratorG99  <class AGXAcceleratorG99>
+    {
+      "gpu-core-count" = 10
+    }

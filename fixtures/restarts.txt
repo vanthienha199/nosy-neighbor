@@ -1,0 +1,11 @@
+reboot time                                Mon Dec 28 08:58
+reboot time                                Mon Dec 27 08:58
+reboot time                                Mon Dec 26 08:58
+reboot time                                Mon Dec 25 08:58
+reboot time                                Mon Dec 24 08:58
+reboot time                                Mon Dec 23 08:58
+reboot time                                Mon Dec 22 08:58
+reboot time                                Mon Dec 21 08:58
+reboot time                                Mon Dec 20 08:58
+
+wtmp begins Sun Mar  1 10:00:00 CET 2026

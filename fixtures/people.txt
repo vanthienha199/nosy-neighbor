@@ -1,0 +1,6 @@
+_www                    70
+daemon                  1
+mia                     501
+nobody                  -2
+root                    0
+sam                     502

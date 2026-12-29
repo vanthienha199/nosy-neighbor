@@ -1,0 +1,5 @@
+Total number of apps = 2 
+1 : /Applications/Example Chat.app 
+             (Allow incoming connections)
+2 : /Applications/Example Game.app 
+             (Block incoming connections)

@@ -1,0 +1,35 @@
+ 1) "loginwindow" ASN:0x0-0x1001: 
+    bundleID="com.example.loginwindow"
+    pid = 500 type="UIElement" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
+ 2) "Mail" ASN:0x0-0x7007: 
+    bundleID="com.example.mail"
+    pid = 501 type="Foreground" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
+ 3) "Example Notes" ASN:0x0-0x9009: 
+    bundleID="com.example.examplenotes"
+    pid = 502 type="Foreground" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
+ 4) "Finder" ASN:0x0-0x2002: 
+    bundleID="com.example.finder"
+    pid = 503 type="Foreground" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
+ 5) "Example Helper" ASN:0x0-0x3003: 
+    bundleID="com.example.examplehelper"
+    pid = 504 type="BackgroundOnly" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
+ 6) "Calendar" ASN:0x0-0x4004: 
+    bundleID="com.example.calendar"
+    pid = 505 type="Foreground" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
+ 7) "Example Chat" ASN:0x0-0x5005: 
+    bundleID="com.example.examplechat"
+    pid = 506 type="Foreground" flavor=3 Version="1.0"
+    launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
+
