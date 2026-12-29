@@ -363,7 +363,7 @@ def app_entries(raw):
     """[(name, number, kind)] from lsappinfo."""
     out = []
     for entry in re.split(r"^\s*\d+\) ", text(raw), flags=re.M)[1:]:
-        head, kind = re.match(r'"(.*)" (ASN:\S+?):?\s*$', entry.split("\n")[0]), re.search(r'type="(\w+)"', entry)
+        head, kind = re.match(r'"(.*)" (ASN:\S+?):?\s*(?:\([a-z ]+\)\s*)?$', entry.split("\n")[0]), re.search(r'type="(\w+)"', entry)
         if head:
             out.append((head.group(1), head.group(2), kind.group(1) if kind else ""))
     return out

@@ -3,12 +3,12 @@
     pid = 500 type="UIElement" flavor=3 Version="1.0"
     launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
 
- 2) "Mail" ASN:0x0-0x7007: 
+ 2) "Mail" ASN:0x0-0x7007: (hidden) 
     bundleID="com.example.mail"
     pid = 501 type="Foreground" flavor=3 Version="1.0"
     launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
 
- 3) "Example Notes" ASN:0x0-0x9009: 
+ 3) "Example Notes" ASN:0x0-0x9009: (in front) 
     bundleID="com.example.examplenotes"
     pid = 502 type="Foreground" flavor=3 Version="1.0"
     launch time =  2026/12/29 09:01:02 ( 2 hours, 1 minute, 3 seconds ago )
