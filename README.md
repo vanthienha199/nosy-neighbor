@@ -95,6 +95,9 @@ On macOS 15.5 the 99 facts came without a sign of a prompt in the privacy log. S
 - Masked does not mean that nobody could guess. Many small facts together can point to one Mac. Look at the output before you share it.
 - Apple calls `sandbox-exec` deprecated. If the box does not start, nothing is read.
 - It does not start inside another sandbox, which some AI coding tools use. Open a normal terminal.
+- It does not look into `~/Library/Application Support`. macOS asks no question for most of that folder, and Chrome, Firefox and many other apps keep their data there. So a program can reach more than this list shows. A reader on Reddit pointed this out.
+- I have not put a run from Terminal next to a run started outside Terminal. A program started in Terminal can use what you allowed for Terminal, so the two can differ. See [issue 1](https://github.com/vanthienha199/nosy-neighbor/issues/1).
+- It does not read the privacy database (`TCC.db`). It shows what a program can reach, never what you already allowed.
 - On a work laptop, ask before you run it.
 
 ## Questions
