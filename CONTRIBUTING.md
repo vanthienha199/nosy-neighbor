@@ -36,4 +36,5 @@ A fact that needs a permission or sudo is not accepted. A command must answer in
 ```bash
 /usr/bin/python3 -m unittest -v   # all tests, less than 20 seconds
 python3 scripts/demo.py           # record the picture and the film again, needs ffmpeg
+python3 scripts/art.py            # draw the picture of the shared link again
 ```
