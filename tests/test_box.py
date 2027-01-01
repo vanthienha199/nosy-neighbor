@@ -147,7 +147,8 @@ class Box(unittest.TestCase):
         with open(os.path.join(self.dir, "nosy_neighbor.py"), encoding="utf-8") as f:
             source = f.read()
         with open(os.path.join(self.dir, "nosy_neighbor.py"), "w", encoding="utf-8") as f:
-            f.write(source.replace("    start = time.monotonic()\n", "    os.kill(os.getpid(), 2)\n", 1))
+            # A shell script lets its background jobs ignore Ctrl C. The handler goes back in, so that the test also passes there.
+            f.write(source.replace("    start = time.monotonic()\n", "    import signal\n    signal.signal(2, signal.default_int_handler)\n    os.kill(os.getpid(), 2)\n", 1))
         done = self.start("--demo")
         self.assertNotEqual(done.returncode, 0)
         self.assertEqual((done.stdout, done.stderr.strip()), ("", "Stopped. Nothing was saved."))

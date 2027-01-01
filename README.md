@@ -1,6 +1,8 @@
 # nosy-neighbor
 
-**See what a program can learn about you and your Mac before macOS asks you anything. It masks what names you or this Mac, and it sends nothing.**
+**See what a program can learn about you and your Mac before macOS asks you anything. On my MacBook: 99 facts in one to two seconds. It masks what names you or this Mac, and it sends nothing.**
+
+[CreepJS](https://github.com/abrahamjuliot/creepjs) shows what a web page can learn about you. This shows what a program on your Mac can learn.
 
 ![The demo: a made-up Mac and the first groups of facts, with names and ID numbers masked. It ends with five things a program can read without asking, and 101 facts read](assets/demo.gif)
 
@@ -106,13 +108,17 @@ On macOS 15.5 the 99 facts came without a sign of a prompt in the privacy log. S
 
 **Is this just system_profiler?** Mostly, yes. Nearly all of it comes from Apple's own commands and from settings files, and `--how` names each one. What this adds is the choice: only what came without a prompt, in one masked view.
 
-**Is there something like it?** Yes, in parts. [SwiftBelt](https://github.com/cedowens/SwiftBelt) lists some of this, and also things this tool leaves alone, such as the clipboard. It is made for security testers. [macverify](https://github.com/ShanedixonGit/macverify) makes a full offline report about your Mac. [osquery](https://github.com/osquery/osquery) answers far more questions, with SQL. In a browser, [CreepJS](https://github.com/abrahamjuliot/creepjs) shows what a web page can learn. This one is small and asks one question. It masks names and ID numbers, so that a picture of it is safer to share.
+**Is there something like it?** Yes, in parts. [SwiftBelt](https://github.com/cedowens/SwiftBelt) lists some of this, and also things this tool leaves alone, such as the clipboard. It is made for security testers. [macverify](https://github.com/ShanedixonGit/macverify) makes a full offline report about your Mac. [osquery](https://github.com/osquery/osquery) answers far more questions, with SQL. This one is small and asks one question. It masks names and ID numbers, so that a picture of it is safer to share.
 
 **Can it tell me if that test ran on my Mac?** No. [umber-finch-check](https://github.com/LayoutXML/Umber-Finch-check) looks for that. I have not tested it.
 
 **Does a list like this help bad apps?** These commands come with every Mac, and other public projects list them too. I think the owner should know them as well.
 
 **Was AI used to build it?** Yes, Claude, made by the company in the news above. One more reason to read the code yourself.
+
+## Its sister
+
+[ten-second-burglar](https://github.com/vanthienha199/ten-second-burglar) counts the keys that lie open on the same Mac for any package you install, and says how to lock each one.
 
 ## License
 
